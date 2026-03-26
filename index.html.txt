@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 AI Tools Pro - 15 أداة مجانية</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;min-height:100vh;padding:20px}
+        .container{max-width:500px;margin:0 auto;text-align:center}
+        h1{font-size:2.5em;margin-bottom:20px;animation:fadeIn 1s}
+        .tool-card{background:#fff;color:#333;padding:20px;margin:10px 0;border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,.2);transition:transform .3s}
+        .tool-card:hover{transform:translateY(-5px)}
+        .tool-card i{font-size:2em;color:#667eea;margin-bottom:10px}
+        button{background:#ff6b6b;color:#fff;border:none;padding:15px 30px;border-radius:25px;font-size:1.1em;cursor:pointer;transition:all .3s;margin:10px}
+        button:hover{transform:scale(1.05);box-shadow:0 5px 15px rgba(255,107,107,.4)}
+        input{width:100%;padding:15px;border-radius:10px;border:none;margin:10px 0;font-size:1em}
+        #output{background:#f8f9fa;color:#333;padding:20px;border-radius:15px;margin-top:20px;display:none}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .adsense-container{margin:20px 0;text-align:center}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Tools Pro</h1>
+        <p>15 أداة ذكاء اصطناعي مجانية 🔥</p>
+        
+        <!-- أداة 1: مولد إعلانات -->
+        <div class="tool-card">
+            <i>📢</i>
+            <h3>مولد إعلانات AI</h3>
+            <input id="productInput" placeholder="اسم المنتج...">
+            <button onclick="generateAd()">توليد إعلان</button>
+            <div id="adOutput"></div>
+        </div>
+
+        <!-- أداة 2: QR Code -->
+        <div class="tool-card">
+            <i>🔳</i>
+            <h3>QR Code فوري</h3>
+            <input id="qrInput" placeholder="رابط أو نص...">
+            <button onclick="generateQR()">إنشاء QR</button>
+            <div id="qrOutput"></div>
+        </div>
+
+        <!-- Premium CTA -->
+        <div class="tool-card" style="background:linear-gradient(45deg,#ff6b6b,#ff8e8e)">
+            <i>⭐</i>
+            <h3>Premium</h3>
+            <p>إزالة الإعلانات + حدود أعلى</p>
+            <button onclick="showPremium()">اشترك $4.99</button>
+        </div>
+    </div>
+
+    <!-- AdSense Placeholder -->
+    <div class="adsense-container">
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXX" data-ad-slot="XXXX"></ins>
+    </div>
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+    <script>
+        // PWA Service Worker
+        if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+        
+        // مولد إعلانات (OpenAI)
+        async function generateAd(){
+            const product = document.getElementById('productInput').value;
+            if(!product) return alert('اكتب اسم المنتج أولاً');
+            
+            document.getElementById('adOutput').innerHTML = 'جاري التوليد...';
+            
+            try{
+                const res = await fetch('https://api.openai.com/v1/chat/completions',{
+                    method:'POST',
+                    headers:{'Authorization':'Bearer sk-proj-...', 'Content-Type':'application/json'},
+                    body:JSON.stringify({
+                        model:'gpt-3.5-turbo',
+                        messages:[{role:'user',content:`اكتب إعلان قصير وجذاب لـ ${product} للسوشيال ميديا`}]
+                    })
+                });
+                const data = await res.json();
+                document.getElementById('adOutput').innerHTML = `
+                    <div style="background:#4ecdc4;padding:15px;border-radius:10px">
+                        <strong>📢 الإعلان الجاهز:</strong><br>
+                        ${data.choices[0].message.content}
+                        <br><button onclick="copyAd()" style="margin-top:10px">نسخ</button>
+                    </div>`;
+                document.getElementById('adOutput').style.display = 'block';
+            }catch(e){
+                document.getElementById('adOutput').innerHTML = 'استخدم API Key من OpenAI';
+            }
+        }
+        
+        function copyAd(){
+            navigator.clipboard.writeText(document.querySelector('#adOutput strong').nextSibling.textContent);
+            alert('تم النسخ! 📋');
+        }
+        
+        // QR Code
+        function generateQR(){
+            const text = document.getElementById('qrInput').value;
+            if(!text) return alert('اكتب نص أو رابط');
+            document.getElementById('qrOutput').innerHTML = `
+                <canvas id="qrCanvas"></canvas>
+                <br><button onclick="downloadQR()">تحميل</button>`;
+            new QRCode(document.getElementById('qrCanvas'), text);
+        }
+        
+        function downloadQR(){
+            const canvas = document.getElementById('qrCanvas');
+            const link = document.createElement('a');
+            link.download = 'qr-code.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        function showPremium(){
+            alert('قريباً! Premium بدون إعلانات');
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</body>
+</html>
